@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script>{
+  const has = (q) => matchMedia(q).matches, ask = (name) => new URLSearchParams(location.search).get(name), wanted = ask('light')
+  let before = ask('phone')
+  before = before === null ? has('(pointer: coarse)') && !has('(any-pointer: fine)') : before !== '0'
+  try { before ||= Number(localStorage.getItem('winter-walk-light')) > Date.now() } catch {}
+  if (!(wanted === null ? before || (navigator.deviceMemory ?? 8) <= 4 : wanted !== '0') && window.Worker) {
+    window.earlyCrew = fetch("/winter-walk/assets/ground-worker-toQ7EWv7.js").then((r) => (r.ok ? r.blob() : Promise.reject())).then((code) => {
+      const url = URL.createObjectURL(code), of = Math.min(4, Math.max(1, (navigator.hardwareConcurrency || 2) - 2)), crew = []
+      try {
+        for (let part = 0; part < of; part++) crew.push(new Worker(url))
+      } catch (e) {
+        crew.forEach((worker) => worker.terminate())
+        URL.revokeObjectURL(url)
+        throw e
+      }
+      crew.forEach((worker, part) => {
+        worker.first = new Promise((done, fail) => {
+          worker.onmessage = ({ data }) => done(data)
+          worker.onerror = worker.onmessageerror = fail
+        })
+        worker.first.catch(() => {})
+        worker.postMessage({ part, of })
+      })
+      return Object.assign(crew, { close: () => URL.revokeObjectURL(url) })
+    })
+    window.earlyCrew.catch(() => {})
+  }
+}</script>
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" href="data:," />
+    <title>Winter Walk</title>
+    <style>#loading{z-index:1;color:#fafcff;letter-spacing:.09em;background:#18242c;place-content:center;justify-items:center;gap:18px;font:14px -apple-system,BlinkMacSystemFont,Arial,sans-serif;display:grid;position:fixed;inset:0}#loading p,#loading small{text-align:center;margin:0 24px}#loading small{opacity:.7;letter-spacing:0;overflow-wrap:anywhere;max-width:60ch}#loading [role=progressbar]{background:#fafcff2e;border-radius:2px;width:220px;height:4px;overflow:hidden}#loading [role=progressbar]:after{content:"";height:100%;transform:scaleX(var(--done,0));transform-origin:0;background:#fafcff;transition:transform .3s ease-out;display:block}</style>
+    <script type="module" crossorigin src="/winter-walk/assets/index-BOKDf0pn.js"></script>
+    <link rel="modulepreload" crossorigin href="/winter-walk/assets/device-DtZNlwfv.js">
+    <link rel="stylesheet" crossorigin href="/winter-walk/assets/index-DQLQ7vl6.css">
+  </head>
+  <body>
+    <div id="loading">
+      <p></p>
+      <div role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"></div>
+    </div>
+    <!-- The title above is the only place that holds the game's name. -->
+    <script>document.querySelector('#loading p').textContent = document.title</script>
+    <main id="world"></main>
+  </body>
+</html>
