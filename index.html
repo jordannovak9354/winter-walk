@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script>{
+  const has = (q) => matchMedia(q).matches, ask = (name) => new URLSearchParams(location.search).get(name), wanted = ask('light')
+  let before = ask('phone')
+  before = before === null ? has('(pointer: coarse)') && !/Windows|CrOS/.test(navigator.userAgent) : before !== '0'
+  try { before ||= Number(localStorage.getItem('winter-walk-light')) > Date.now() } catch {}
+  try { before ||= !!sessionStorage.getItem('winter-walk-full') && (performance.getEntriesByType('navigation')[0]?.type !== 'back_forward' || !!sessionStorage.getItem('winter-walk-full-again')) } catch {}
+  if (!(wanted === null ? before || (navigator.deviceMemory ?? 8) <= 4 : wanted !== '0') && window.Worker) {
+    window.earlyCrew = fetch("/winter-walk/assets/ground-worker-2vvBGLVw.js").then((r) => (r.ok ? r.blob() : Promise.reject())).then((code) => {
+      const url = URL.createObjectURL(code), of = Math.min(4, Math.max(1, (navigator.hardwareConcurrency || 2) - 2)), crew = []
+      try {
+        for (let part = 0; part < of; part++) crew.push(new Worker(url))
+      } catch (e) {
+        crew.forEach((worker) => worker.terminate())
+        URL.revokeObjectURL(url)
+        throw e
+      }
+      crew.forEach((worker, part) => {
+        worker.first = new Promise((done, fail) => {
+          worker.onmessage = ({ data }) => done(data)
+          worker.onerror = worker.onmessageerror = fail
+        })
+        worker.first.catch(() => {})
+        worker.postMessage({ part, of })
+      })
+      return Object.assign(crew, { close: () => URL.revokeObjectURL(url) })
+    })
+    window.earlyCrew.catch(() => {})
+  }
+}</script>
+    <script>{
+  const ask = (name) => new URLSearchParams(location.search).get(name), finger = ask('phone')
+  if ((finger === null ? matchMedia('(pointer: coarse)').matches && !/Windows|CrOS/.test(navigator.userAgent) : finger !== '0') && ask('light') !== '0' && ask('step') === null)
+  {
+    const stop = new AbortController(), url = new URL("/winter-walk/assets/walker-Ky750g6y.glb", location.href).href
+    window.earlyPlayer = { url, stop, answer: fetch(url, { signal: stop.signal, priority: 'low' }) }
+    window.earlyPlayer.answer.catch(() => {})
+  }
+}</script>
+
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" href="data:," />
+    <!-- scripts/out.mjs knows a build of this game by this name. -->
+    <meta name="generator" content="winter-walk" />
+    <title>Winter Walk</title>
+    <script>
+      // The game's own code may not arrive, and then nothing else can say so.
+      const say = (text, why) => {
+        const screen = document.getElementById('loading')
+        if (!screen) return
+        screen.dataset[why] = 'yes'
+        screen.querySelector('p').textContent = text
+      }
+      addEventListener('error', ({ target }) => {
+        if (target.tagName !== 'SCRIPT' && target.rel !== 'stylesheet') return
+        clearTimeout(window.slow)
+        const stop = () => say('The yard did not finish loading. Reload the page to try again.', 'missing')
+        if (document.readyState === 'loading') addEventListener('DOMContentLoaded', stop)
+        else stop()
+      }, true)
+      // It may also hang without an error. src/loading.ts stops this once the code is there.
+      window.slow = setTimeout(() => say('The yard is slow to arrive. Reload the page if nothing happens.', 'slow'), 45000)
+    </script>
+    <style>#loading{z-index:1;color:#fafcff;letter-spacing:.09em;background:#18242c;place-content:center;justify-items:center;gap:18px;font:14px -apple-system,BlinkMacSystemFont,Arial,sans-serif;display:grid;position:fixed;inset:0}#loading p,#loading small{text-align:center;margin:0 24px}#loading small{opacity:.7;letter-spacing:0;overflow-wrap:anywhere;max-width:60ch}#loading [role=progressbar]{background:#fafcff2e;border-radius:2px;width:220px;height:4px;overflow:hidden}#loading [role=progressbar]:after{content:"";height:100%;transform:scaleX(var(--done,0));transform-origin:0;background:#fafcff;transition:transform .3s ease-out;display:block}</style>
+    <script type="module" crossorigin src="/winter-walk/assets/index-BZKrEYp9.js"></script>
+    <link rel="modulepreload" crossorigin href="/winter-walk/assets/loading-DxZJmIhq.js">
+    <link rel="stylesheet" crossorigin href="/winter-walk/assets/index-BlI57UNP.css">
+  </head>
+  <body>
+    <div id="loading">
+      <p></p>
+      <div role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"></div>
+    </div>
+    <!-- The title above is the only place that holds the game's name. -->
+    <script>document.querySelector('#loading p').textContent = document.title</script>
+    <main id="world"></main>
+  </body>
+</html>
